@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}Statistics - Softball Database{% endblock %}
+
+{% block content %}
+<h2 style="margin-bottom: 30px;">Database Statistics</h2>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 30px;">
+
+    <div class="card">
+        <div class="card-header">
+            <h3 style="margin: 0;">Schools by State</h3>
+        </div>
+        <div class="card-body">
+            <table class="display" style="width:100%">
+                <thead>
+                    <tr>
+                        <th>State</th>
+                        <th>Schools</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in by_state %}
+                    <tr>
+                        <td>
+                            <a href="/?state={{ row.state }}">{{ row.state }}</a>
+                        </td>
+                        <td>{{ row.count }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h3 style="margin: 0;">Schools by Division</h3>
+        </div>
+        <div class="card-body">
+            <table class="display" style="width:100%">
+                <thead>
+                    <tr>
+                        <th>Division</th>
+                        <th>Schools</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in by_division %}
+                    <tr>
+                        <td>
+                            <a href="/?division={{ row.division }}">
+                                <span class="badge badge-{{ row.division|lower }}">{{ row.division }}</span>
+                            </a>
+                        </td>
+                        <td>{{ row.count }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h3 style="margin: 0;">Head Coach Email Coverage</h3>
+        </div>
+        <div class="card-body">
+            <table class="display" style="width:100%">
+                <thead>
+                    <tr>
+                        <th>Division</th>
+                        <th>Total Schools</th>
+                        <th>With HC Email</th>
+                        <th>Coverage</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in email_coverage %}
+                    <tr>
+                        <td>
+                            <span class="badge badge-{{ row.division|lower }}">{{ row.division }}</span>
+                        </td>
+                        <td>{{ row.total_schools }}</td>
+                        <td>{{ row.schools_with_hc_email }}</td>
+                        <td>
+                            {% if row.total_schools > 0 %}
+                            {{ ((row.schools_with_hc_email / row.total_schools) * 100)|round|int }}%
+                            {% else %}
+                            0%
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<div class="card" style="margin-top: 30px;">
+    <div class="card-header">
+        <h3 style="margin: 0;">Recruiting Priority Guide</h3>
+    </div>
+    <div class="card-body">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+            <div>
+                <h4><span class="badge badge-d1">D1</span> Division I</h4>
+                <p>Top tier programs with full scholarships available. Highly competitive recruiting, start early. Most D1 coaches recruit 3-4 years in advance.</p>
+            </div>
+            <div>
+                <h4><span class="badge badge-d2">D2</span> Division II</h4>
+                <p>Partial scholarships available. Good balance of athletics and academics. Often overlooked but excellent opportunities.</p>
+            </div>
+            <div>
+                <h4><span class="badge badge-d3">D3</span> Division III</h4>
+                <p>No athletic scholarships but academic aid available. Focus on student-athlete experience. Great for academics-first students.</p>
+            </div>
+            <div>
+                <h4><span class="badge badge-naia">NAIA</span> NAIA</h4>
+                <p>Athletic and academic scholarships available. Smaller schools, often faith-based. More flexible recruiting rules.</p>
+            </div>
+            <div>
+                <h4><span class="badge badge-juco">JUCO</span> Junior College</h4>
+                <p>2-year programs with transfer opportunities. Great development path. Full scholarships available. Good for late bloomers.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

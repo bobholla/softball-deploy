@@ -1,0 +1,15 @@
+[Unit]
+Description=College Coaches Flask Application
+After=network.target
+
+[Service]
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/colleges.softballdynasty.com
+Environment="PATH=/var/www/colleges.softballdynasty.com/venv/bin"
+ExecStart=/var/www/colleges.softballdynasty.com/venv/bin/gunicorn --workers 2 --bind 127.0.0.1:8000 app:app
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

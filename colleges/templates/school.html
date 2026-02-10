@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}{{ school.school_name }} - Softball Coaches{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 20px;">
+    <a href="/" class="btn btn-secondary">&larr; Back to All Coaches</a>
+</div>
+
+<div class="card" style="margin-bottom: 30px;">
+    <div class="card-header">
+        <h2 style="margin: 0;">{{ school.school_name }}</h2>
+    </div>
+    <div class="card-body">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
+            <div>
+                <strong>Program Name:</strong><br>
+                {{ school.program_name or school.school_name }}
+            </div>
+            <div>
+                <strong>State:</strong><br>
+                {{ school.state }}
+            </div>
+            <div>
+                <strong>Division:</strong><br>
+                <span class="badge badge-{{ school.division|lower }}">{{ school.division }}</span>
+            </div>
+            <div>
+                <strong>Conference:</strong><br>
+                {{ school.conference or 'N/A' }}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3 style="margin: 0;">Coaching Staff ({{ coaches|length }} {% if coaches|length == 1 %}coach{% else %}coaches{% endif %})</h3>
+    </div>
+    <div class="card-body">
+        {% if coaches %}
+        <table id="schoolCoachesTable" class="display" style="width:100%">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Role</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Twitter</th>
+                    <th>Notes</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for coach in coaches %}
+                <tr>
+                    <td><strong>{{ coach.name }}</strong></td>
+                    <td>{{ coach.role }}</td>
+                    <td>
+                        {% if coach.email %}
+                        <a href="mailto:{{ coach.email }}" class="email-link">{{ coach.email }}</a>
+                        {% else %}
+                        <span class="no-data">Not available</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if coach.phone %}
+                        <a href="tel:{{ coach.phone }}">{{ coach.phone }}</a>
+                        {% else %}
+                        <span class="no-data">-</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if coach.twitter_handle %}
+                        <a href="https://twitter.com/{{ coach.twitter_handle|replace('@', '') }}" target="_blank" class="twitter-link">{{ coach.twitter_handle }}</a>
+                        {% else %}
+                        <span class="no-data">-</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ coach.notes or '' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="no-data">No coaching staff information available for this school. This data may need to be researched.</p>
+        {% endif %}
+    </div>
+</div>
+
+{% if coaches %}
+<div style="margin-top: 30px; padding: 20px; background: #f0fff4; border-radius: 8px; border: 1px solid #9ae6b4;">
+    <h4 style="color: #276749; margin-bottom: 10px;">Quick Contact</h4>
+    <p style="margin-bottom: 15px;">Copy email addresses for this school's coaching staff:</p>
+    {% set emails = [] %}
+    {% for coach in coaches if coach.email %}
+        {% set _ = emails.append(coach.email) %}
+    {% endfor %}
+    {% if emails %}
+    <code style="display: block; padding: 10px; background: white; border-radius: 4px; word-break: break-all;">
+        {{ emails|join('; ') }}
+    </code>
+    {% else %}
+    <p class="no-data">No email addresses available for this school.</p>
+    {% endif %}
+</div>
+{% endif %}
+
+<div style="margin-top: 20px; color: var(--gray); font-size: 0.85rem;">
+    {% if coaches and coaches[0].last_verified %}
+    <p>Last verified: {{ coaches[0].last_verified }}</p>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+$(document).ready(function() {
+    $('#schoolCoachesTable').DataTable({
+        paging: false,
+        searching: false,
+        info: false,
+        order: []
+    });
+});
+</script>
+{% endblock %}
